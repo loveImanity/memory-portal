@@ -1,0 +1,63 @@
+{
+  "name": "memory-portal-team-server",
+  "version": "0.1.0",
+  "license": "MIT",
+  "author": "loveImanity <suyuan919@gmail.com>",
+  "type": "module",
+  "description": "Standalone Memory Portal team memory HTTP v4 and SQLite server",
+  "keywords": [
+    "deepseek",
+    "dsh",
+    "memory-portal",
+    "agent-memory",
+    "team-memory",
+    "sqlite",
+    "onnx"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/loveImanity/memory-portal.git",
+    "directory": "packages/team-server"
+  },
+  "homepage": "https://github.com/loveImanity/memory-portal#readme",
+  "bugs": {
+    "url": "https://github.com/loveImanity/memory-portal/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    ".": "./src/server.mjs"
+  },
+  "bin": {
+    "memory-portal-team-server": "bin/team-server.mjs"
+  },
+  "files": [
+    "src/",
+    "assets/local-embedding/tokenizers.mjs",
+    "assets/local-embedding/ort.wasm.min.mjs",
+    "assets/local-embedding/ort-wasm-simd-threaded.mjs",
+    "assets/local-embedding/ort-wasm-simd-threaded.wasm",
+    "bin/",
+    "examples/",
+    "docs/",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSE-APACHE-2.0.txt",
+    "ONNXRUNTIME-THIRD-PARTY-NOTICES.txt",
+    "scripts/"
+  ],
+  "scripts": {
+    "build": "node scripts/check.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test test/*.test.mjs",
+    "start": "node bin/team-server.mjs",
+    "start:preview": "node bin/team-server.mjs --preview",
+    "prepack": "node ../../scripts/prepare-local-embedding.mjs --runtime-only"
+  }
+}

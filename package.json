@@ -1,0 +1,40 @@
+{
+  "name": "memory-portal-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "author": "loveImanity <suyuan919@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/loveImanity/memory-portal.git"
+  },
+  "homepage": "https://github.com/loveImanity/memory-portal#readme",
+  "bugs": {
+    "url": "https://github.com/loveImanity/memory-portal/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/dsh-plugin",
+    "packages/team-server"
+  ],
+  "scripts": {
+    "test": "npm run test:unit",
+    "test:unit": "npm run test:unit --workspace memory-portal && npm run test:server && node --test test/*.test.mjs",
+    "test:native": "npm run test:native --workspace memory-portal && node scripts/smoke-host.mjs && node scripts/verify-package.mjs --offline --require-native",
+    "test:all": "npm run test:unit && npm run test:native",
+    "build": "npm run build --workspaces",
+    "prepare:runtime": "node scripts/prepare-local-embedding.mjs --runtime-only",
+    "prepare:local-embedding": "node scripts/prepare-local-embedding.mjs",
+    "verify:package": "node scripts/verify-package.mjs",
+    "verify:release": "node scripts/verify-package.mjs --offline",
+    "test:kernel": "npm test --workspace memory-portal",
+    "test:server": "npm test --workspace memory-portal-team-server"
+  },
+  "devDependencies": {
+    "@huggingface/tokenizers": "0.2.0",
+    "onnxruntime-web": "1.22.0"
+  }
+}

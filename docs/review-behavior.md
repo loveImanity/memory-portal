@@ -1,0 +1,48 @@
+# Learning, review, sync and recovery
+
+## Foreground Active Learning
+
+With the master switch, `activeLearning.enabled`, applicable write policy and workspace scope all permitting, eligible root session Agents receive a short learning section plus `memory_portal_write` and `memory_portal_feedback`. Sibling Agents, excluded workspaces, confirmation-required modes and already-disabled write paths cannot use these tools. Closing or disabling that capability detaches the live definitions; a stale definition cannot write.
+
+`memory_portal_write` accepts one `add`, `observe` or `link` at a time; `memory_portal_feedback` accepts one evaluation. `add` must choose `shareScope: 'personal' | 'shareable'` from the knowledge itself, even when offline or sharing is off. The Host validates but never guesses or rewrites that mark. New cards, appended evidence, feedback and links are additive: card title, content and applicability cannot be edited after creation. A model cannot supply IDs, timestamps, destinations, owner identity or human confirmation. Evidence must resolve uniquely to a direct user statement, a completed tool result or a known visible card.
+
+The local transaction is the success boundary. It records the card or appended item, source/evidence, immutable receipt and foreground-turn association before any remote work. A transport failure, timeout, cancelled display or tool error after that commit does not undo the record. The receipt is authoritative: a missing receipt is not success, while a committed receipt remains visible even if the final tool presentation failed. Written attempts that never took effect are not reported as committed.
+
+## Task-level Review Agent
+
+Review is a sequence of completed-turn tasks, not per-message extraction. One task belongs to one workspace and session and selects an exact ordered set of normally completed turns, possibly non-contiguous. Automatic and regular bulk selection take only turns that no task has already claimed. Automatic review also follows `review.enabled`, the workspace `autoDistill` flag, idle time, minimum interval, low-activity fallback and write policy. Defaults are 30 s idle, 60 s minimum interval, 180 s fallback, 20 turns per batch, 10 earlier turns, 32,768 dialogue tokens and 24,000 context characters; earlier turns provide context, not fresh user authority.
+
+A manual request selects an explicit scope and must be owner-confirmed. It can retry failed or interrupted turns by creating a new task; the old task record stays. A redo of already successful turns must also be explicit. Once a task is registered, a crash, new foreground activity, disablement or cancellation cannot cause automatic resumption or transfer to another actor. Tasks have no automatic retry. `failed`, `interrupted` and `succeeded` are distinct; zero additions can still succeed, and an empty report is valid only through a real `submit_review`.
+
+The loop sees only a restricted read-only investigation surface: stored memory detail/evidence/source, bounded turn/context/tool-result reads, authorized same-workspace history and the precise foreground write receipts for its task. It never receives general Shell/file/network/delegation tools or another workspace's sessions. Raw reasoning, hidden/replaced material, secrets and unauthorized references are excluded. Evidence for a new or appended claim must come from an event in that task's own turns or its issued card references; history only explains context.
+
+`submit_review` is the sole terminating action and is offered alone within the internal loop. It accepts the ordered actions `add`, `observe`, `feedback` and `link`; every `add` again explicitly chooses `personal` or `shareable`. A valid call is accepted at most once. Invalid input may be corrected within the remaining task budget. Ending with plain text, hitting the iteration/tool-call budget, losing the model response or timing out is not success. The whole task shares one timeout (`timeoutSeconds`, default 600); `maxIterations` defaults to 10 and `maxToolCalls` to 30, including failed/final calls.
+
+Before each model call and commit the Host rechecks current authorization, workspace membership/policy, source version and visibility. A card blocked between steps is removed from the next request, and a task whose needed evidence is no longer inspectable fails as `blocked` rather than trusting an old tool result. Review tasks and foreground turns share one receipt/visibility store; they do not maintain separate rewriting or extraction paths.
+
+## Sync: exactly two triggers
+
+A local `shareable` card may be sent only while its workspace sharing contributes, a valid target and credential exist, writes are allowed and the card is not blocked. Relations leave only when both endpoints are `shareable` in the same project; feedback/evidence follow their card. `personal` cards, their feedback/evidence and links to them never query a team ID and never leave the device.
+
+1. **Write-triggered:** after a qualifying local commit for a new card or append, attempt the corresponding remote write once. A failure/unknown result queues only that committed operation in memory for later retry; the local receipt stays committed and reports the remote state honestly. A `shareable` add that is accepted is not uploaded again.
+2. **Read-triggered:** a real read of a local `shareable` card whose status/detail shows the card or an item missing on the bound team returns local data first and only schedules asynchronous backfill of that observed difference. It does not scan the library or send unrelated cards. A remote read already containing all local IDs is zero-write.
+
+The shared retry policy uses at most five asynchronous attempts after the initial write attempt, at 60, 120, 240, 480 and 960 seconds. Repeated reads/hits deduplicate and do not reset consumed budget. Each execution rechecks the card mark, sharing flag, target, permission and block state. Invalidated old-target work is dropped, never redirected to a new endpoint or project. Timers are process memory only: normal restart leaves no queued job; a later real access may start a fresh attempt within policy. Exhaustion is not success and does not roll back local data. Only a card that exists remotely is appended there; a team-only card from another author or another device is not silently copied into local storage.
+
+**Configuration changes are inert.** First binding, toggling sharing, switching endpoint/project, saving, activating and reloading never enumerate cards, upload, reconcile or enqueue backfill. Only the next real write or read can act. Turning sharing off preserves published remote data and may still allow team reads; it blocks further contribution.
+
+## Blocking, offline truth and visibility
+
+Only a human owner/manager can block or restore. The local owner can block a local card. A team project manager's block applies to every authorized reader of that project. Agents cannot block, restore, edit a body, withdraw or mint management authority. Credentials for team data and the separate `/admin` session are not interchangeable.
+
+A known block removes the card from lexical and semantic recall, detail, evidence, original source, prefetch, relations and foreground receipt replay, and from Review Agent input/receipts. If a review discovers the block mid-loop, the blocked body is absent from subsequent model calls or the task terminates. Old cursors, cached search hits and old tool text are not allowed to restore it. Reopening sharing or receiving an out-of-order success does not clear a known block; only an explicit subsequent management result can.
+
+When offline, known blocks still apply. If the remote state of a shareable card is unknown, local content remains usable and the read marks verification incomplete; losing a connectivity check is not evidence that the card was deleted or blocked. A newly issued remote block is learned only when that card is next checked, so **offline operation cannot guarantee seeing a newly blocked card immediately**. If an initial upload's result is unknown and the owner tries to block it locally, the card is blocked locally while team status is shown as pending verification; that is not proof the team blocked it.
+
+## Recovery, backup and rollback
+
+Stop all writers and make a consistent copy of the entire new data directory (SQLite files, `-wal`/`-shm` if present, `portal-format.json`, local embeddings and local evidence) plus the deployment's separate configuration/credential backup. Do not copy only an actively written `.sqlite` file or combine mismatched WAL files. Keep the directory private; it contains user-provided content and evidence. Restore into an isolated new/empty location and verify before pointing a deployment at it.
+
+There is no upgrade, conversion or migration from old Memory Portal databases, old credentials or old task queues. Old personal directories and team stores are refused/left untouched; old `/v3` routes return `410 unsupported_protocol` and cannot write the v4 library. There is no legacy distillation fallback: unavailable active or review features fail explicitly instead of using an old extractor. After an upgrade, first bind a fresh v4 directory; after a manual re-selection, new task history starts from empty rather than claiming old progress.
+
+To roll back, stop the new plugin/server, preserve the new v4 directory as evidence, and restore old compatible software with its old untouched directory. New v4 data is not read by old builds and is not reverse-migrated. Published team memories may already be visible to others; restoring or deleting local files cannot undo remote commits. A software rollback does not dissolve the new team store.

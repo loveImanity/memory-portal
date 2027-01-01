@@ -1,0 +1,15 @@
+:root { font: 16px system-ui, sans-serif; color: #19283a; background: #f6f8fb; }
+body { margin: 1.25rem; overflow-x: auto; }
+header { display: flex; align-items: center; gap: 1rem; }
+button, input, select { font: inherit; padding: .35rem; }
+button:not(:disabled) { cursor: pointer; }
+#workspace:not([hidden]) { display: grid; min-width: 58rem; grid-template-columns: 40% 60%; }
+section { padding: 1rem; border: 1px solid #c3cfdf; background: white; }
+section + section { border-left: 0; }
+#search { margin: .65rem 0; }
+#cards { padding: 0; list-style: none; }
+#cards button { width: 100%; text-align: left; padding: .65rem; margin-bottom: .3rem; background: white; border: 2px solid #c3cfdf; }
+#cards button[aria-pressed="true"] { background: #dcecff; border-color: #18549b; }
+#detail, #cards { overflow-wrap: anywhere; }
+.body { white-space: pre-wrap; }
+#notice:empty { display: none; }

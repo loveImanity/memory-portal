@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>团队记忆管理</title>
+  <link rel="stylesheet" href="/admin/styles.css">
+  <script type="module" src="/admin/app.mjs"></script>
+</head>
+<body>
+  <header><h1>团队记忆管理</h1><button id="logout" hidden>退出登录</button></header>
+  <p id="notice" role="status"></p>
+  <form id="login" hidden>
+    <label>管理令牌 <input id="token" type="password" required autocomplete="off"></label>
+    <button>登录</button>
+  </form>
+  <main id="workspace" hidden>
+    <section aria-label="记忆列表">
+      <label>团队／项目 <select id="project"></select></label>
+      <form id="search">
+        <label>关键词 <input id="query" type="search" maxlength="512"></label>
+        <button>搜索</button>
+      </form>
+      <label>状态 <select id="status">
+        <option value="all">全部</option><option value="normal">正常</option><option value="blocked">已屏蔽</option>
+      </select></label>
+      <ul id="cards"></ul>
+      <nav aria-label="分页"><button id="prev" disabled>上一页</button> <span id="page"></span> <button id="next" disabled>下一页</button></nav>
+    </section>
+    <section id="detail" aria-label="记忆详情" aria-live="polite"></section>
+  </main>
+</body>
+</html>

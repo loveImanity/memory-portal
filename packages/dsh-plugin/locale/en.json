@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Memory Portal",
+    "description": "Local-first sourced memory with personal and shareable scopes, read-only Agent recall tools, isolated active-learning and review slots, and owner-confirmed feedback and visibility controls. Disabled by default; shareable memories sync on write and backfill asynchronously on read. Toggling settings or changing the team endpoint does not upload memories."
+  }
+}

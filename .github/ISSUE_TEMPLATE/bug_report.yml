@@ -1,0 +1,43 @@
+name: Bug report
+description: Report a reproducible bug in Memory Portal or Team Server
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: package
+    attributes:
+      label: Affected Package
+      options:
+        - memory-portal (DSH Plugin)
+        - memory-portal-team-server
+        - Both / Monorepo
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Environment Versions
+      description: Package version, Node.js version, OS, and DSH version (if applicable)
+      placeholder: "memory-portal 0.1.0, Node 24.22.3, DSH 0.4.0-rc.2, Windows 11"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and expected behavior. Do not include secrets, Bearer tokens, or private memory content.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs / Error Output
+      render: shell

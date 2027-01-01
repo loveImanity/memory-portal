@@ -1,0 +1,10 @@
+{
+  "host": "127.0.0.1",
+  "port": 43127,
+  "dataDir": "/var/lib/memory-portal-team",
+  "allowRegistration": false,
+  "allowAnonymous": false,
+  "tokenEnvs": [
+    "MEMORY_PORTAL_TEAM_TOKEN"
+  ]
+}

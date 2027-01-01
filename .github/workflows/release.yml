@@ -1,0 +1,104 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      publish_npm:
+        description: "Publish verified lightweight tarballs to npm (requires NPM_TOKEN secret)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Verify tag matches package versions
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            const tag = process.env.GITHUB_REF_NAME;
+            for (const p of ['package.json', 'packages/dsh-plugin/package.json', 'packages/team-server/package.json']) {
+              const v = 'v' + JSON.parse(fs.readFileSync(p, 'utf8')).version;
+              if (v !== tag) { console.error(p + ' version ' + v + ' !== tag ' + tag); process.exit(1); }
+            }
+          "
+
+      - name: Install dev dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Prepare runtime and GTE model assets
+        run: npm run prepare:local-embedding
+
+      - name: Build packages
+        run: npm run build
+
+      - name: Verify client bundle parity
+        run: npm run check:client --workspace memory-portal
+
+      - name: Run pure-Node unit tests
+        run: npm run test:unit
+
+      - name: Verify lightweight npm tarballs and offline release archives
+        run: |
+          npm run verify:package
+          npm run verify:release
+
+      - name: Generate combined SHA256SUMS.txt
+        working-directory: artifacts
+        run: sha256sum *.tgz > SHA256SUMS.txt
+
+      - name: Upload verified npm tarballs for publish job
+        if: inputs.publish_npm == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-npm-tarballs
+          path: |
+            artifacts/memory-portal-[0-9]*.[0-9]*.[0-9]*.tgz
+            artifacts/memory-portal-team-server-[0-9]*.[0-9]*.[0-9]*.tgz
+            !artifacts/*-offline.tgz
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            artifacts/*.tgz
+            artifacts/SHA256SUMS.txt
+
+  publish-npm:
+    needs: build-and-release
+    if: inputs.publish_npm == true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-npm-tarballs
+          path: artifacts
+
+      - name: Publish verified tarballs to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          test -n "$NODE_AUTH_TOKEN" || { echo "NPM_TOKEN secret is required"; exit 1; }
+          npm publish artifacts/memory-portal-team-server-*.tgz --access public
+          npm publish artifacts/memory-portal-*.tgz --access public

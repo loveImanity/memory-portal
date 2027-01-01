@@ -1,0 +1,95 @@
+{
+  "name": "memory-portal",
+  "version": "0.1.0",
+  "license": "MIT",
+  "author": "loveImanity <suyuan919@gmail.com>",
+  "type": "module",
+  "description": "Local-first personal and team memory plugin for DeepSeek Harness (DSH) with active learning, task-level review, and semantic retrieval",
+  "keywords": [
+    "deepseek",
+    "dsh",
+    "dsh-plugin",
+    "memory",
+    "agent-memory",
+    "sqlite",
+    "onnx",
+    "local-first"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/loveImanity/memory-portal.git",
+    "directory": "packages/dsh-plugin"
+  },
+  "homepage": "https://github.com/loveImanity/memory-portal#readme",
+  "bugs": {
+    "url": "https://github.com/loveImanity/memory-portal/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": "^24.22.3 || >=26.13.1",
+    "dsh": ">=0.4.0-rc.2 <0.5.0-0"
+  },
+  "exports": {
+    ".": "./src/plugin.mjs",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./assets/icon.svg",
+    "./client": "./client/bundle.js"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-client-ui-plugin-manager"
+      ]
+    }
+  },
+  "files": [
+    "src/",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "assets/icon.svg",
+    "assets/local-embedding/tokenizers.mjs",
+    "assets/local-embedding/ort.wasm.min.mjs",
+    "assets/local-embedding/ort-wasm-simd-threaded.mjs",
+    "assets/local-embedding/ort-wasm-simd-threaded.wasm",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSE-APACHE-2.0.txt",
+    "ONNXRUNTIME-THIRD-PARTY-NOTICES.txt",
+    "client/bundle.js"
+  ],
+  "scripts": {
+    "test": "node scripts/test-kernel.mjs",
+    "test:unit": "node scripts/test-kernel.mjs --unit",
+    "test:native": "node scripts/test-kernel.mjs --native",
+    "build": "node scripts/build-client.mjs",
+    "check:client": "node scripts/build-client.mjs --check",
+    "prepack": "npm run build && node ../../scripts/prepare-local-embedding.mjs --runtime-only"
+  },
+  "devDependencies": {
+    "memory-portal-team-server": "0.1.0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": ">=0.4.0-rc.2 <0.5.0-0",
+    "@deepseek-ai/schemastery": "~3.21.0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/schemastery": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-tools": {
+      "optional": true
+    }
+  }
+}
