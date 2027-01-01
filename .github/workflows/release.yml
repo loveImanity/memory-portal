@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       publish_npm:
-        description: "Publish verified lightweight tarballs to npm (requires NPM_TOKEN secret)"
+        description: "Publish verified lightweight tarballs to npm via OIDC Trusted Publishing"
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: write
@@ -62,7 +62,7 @@ jobs:
         run: sha256sum *.tgz > SHA256SUMS.txt
 
       - name: Upload verified npm tarballs for publish job
-        if: inputs.publish_npm == true
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.publish_npm == true
         uses: actions/upload-artifact@v4
         with:
           name: verified-npm-tarballs
@@ -82,23 +82,25 @@ jobs:
 
   publish-npm:
     needs: build-and-release
-    if: inputs.publish_npm == true
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.publish_npm == true
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-          registry-url: "https://registry.npmjs.org"
+
+      - name: Ensure npm supports OIDC Trusted Publishing (>=11.5.1)
+        run: npm install -g npm@latest && npm --version
 
       - uses: actions/download-artifact@v4
         with:
           name: verified-npm-tarballs
           path: artifacts
 
-      - name: Publish verified tarballs to npm
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Publish verified tarballs to npm via OIDC Trusted Publishing
         run: |
-          test -n "$NODE_AUTH_TOKEN" || { echo "NPM_TOKEN secret is required"; exit 1; }
-          npm publish artifacts/memory-portal-team-server-*.tgz --access public
-          npm publish artifacts/memory-portal-*.tgz --access public
+          npm publish artifacts/memory-portal-team-server-*.tgz --access public --provenance
+          npm publish artifacts/memory-portal-*.tgz --access public --provenance

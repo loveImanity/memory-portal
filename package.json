@@ -6,7 +6,7 @@
   "author": "loveImanity <suyuan919@gmail.com>",
   "repository": {
     "type": "git",
-    "url": "https://github.com/loveImanity/memory-portal.git"
+    "url": "git+https://github.com/loveImanity/memory-portal.git"
   },
   "homepage": "https://github.com/loveImanity/memory-portal#readme",
   "bugs": {
